@@ -1,0 +1,12 @@
+{{/*
+[RES-303] TODO - API templates. Read values.yaml (api.*) and templates/ollama.yaml + phoenix.yaml for the style.
+  - PersistentVolumeClaim "resolve-storage" ({{ .Values.api.storage }}) mounted at /app/storage
+  - Deployment "resolve-api" (image {{ .Values.api.image }}, port 8000), envFrom resolve-config + resolve-secrets,
+    runAsNonRoot (uid 10001, fsGroup 10001), resources from values,
+    startupProbe on /health (first start seeds data, trains models, indexes policies - allow ~5 minutes),
+    readinessProbe /ready, livenessProbe /health - give every probe timeoutSeconds >= 5 (CPU inference slows the node),
+    a checksum/config annotation so a changed ConfigMap rolls the pod.
+    How many replicas can it safely run with SQLite + embedded Chroma? Which strategy? Explain in your README.
+  - Service "resolve-api" (ClusterIP 8000)
+Check your work:  helm lint deploy/helm/resolveai && helm template resolveai deploy/helm/resolveai
+*/}}

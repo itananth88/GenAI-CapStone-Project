@@ -1,0 +1,8 @@
+{{/*
+[RES-303] TODO - Gradio desk templates (read values.yaml ui.*).
+  - Deployment "resolve-ui" (image {{ .Values.ui.image }}, port 7860), RESOLVE_API_URL=http://resolve-api:8000,
+    RESOLVE_API_KEY from the resolve-secrets Secret, RESOLVE_PHOENIX_UI_URL when phoenix is enabled,
+    runAsNonRoot (uid 10001), readinessProbe on / port 7860, resources from values
+  - Service "resolve-ui" (7860)
+  - HorizontalPodAutoscaler (min/max replicas and target CPU from values.ui.autoscaling)
+*/}}

@@ -1,0 +1,57 @@
+# FinSight AI - full local stack (all free / open source)
+#   docker compose up -d --build
+#   API http://localhost:8000/docs | UI http://localhost:8501 | Prometheus :9090 | Grafana :3000 (admin/admin)
+#
+# LLMs: by default the API talks to Ollama running on your HOST (fast, uses Apple Metal / your GPU).
+# No host Ollama? Start the bundled one:  docker compose --profile ollama up -d
+#   and set DOCKER_OLLAMA_URL=http://ollama:11434 in .env
+
+services:
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    env_file: [{ path: .env, required: false }]
+    environment:
+      # Separate variable on purpose: .env's FINSIGHT_OLLAMA_URL=localhost is right for local runs but
+      # wrong inside a container (localhost = the container itself).
+      FINSIGHT_OLLAMA_URL: ${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+      FINSIGHT_AUTO_INGEST_DIR: ${FINSIGHT_AUTO_INGEST_DIR:-/app/data/sample}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8000:8000"]
+    volumes: ["finsight-storage:/app/storage"]
+    restart: unless-stopped
+
+  ui:
+    build: { context: ., dockerfile: docker/Dockerfile.ui }
+    environment:
+      FINSIGHT_API_URL: http://api:8000
+      FINSIGHT_API_KEY: ${FINSIGHT_API_KEY:-}
+    ports: ["8501:8501"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.4.0
+    volumes: ["./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:
+    image: grafana/grafana-oss:12.0.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+  ollama:
+    image: ollama/ollama:0.9.0
+    profiles: ["ollama"]
+    ports: ["11434:11434"]
+    volumes: ["ollama-models:/root/.ollama"]
+
+volumes:
+  finsight-storage:
+  ollama-models:
