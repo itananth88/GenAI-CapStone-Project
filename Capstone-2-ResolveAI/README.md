@@ -20,6 +20,7 @@
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
+   - [Solution Approach](#solution-approach)
 2. [Business Problem](#2-business-problem)
 3. [Objectives](#3-objectives)
 4. [Key Features](#4-key-features)
@@ -69,6 +70,22 @@ For at-risk or very unhappy customers, a **CrewAI retention crew** proposes a go
 - Every action is traceable: OpenTelemetry spans in Arize Phoenix, node-level traces and database records.
 
 **High-level summary.** FastAPI serves a compiled LangGraph state machine with SQLite checkpointing for conversation memory and human-in-the-loop pauses. Agents reach data only through typed tools bound to the signed-in customer, and the same tools are published over the **Model Context Protocol (MCP)**. scikit-learn models (churn classifier and RFM segmentation) drive the retention logic. The project ships with a single command-line tool (`python -m resolveai`), Docker Compose, a Helm chart, a GitHub Actions pipeline, a Hugging Face Spaces deployment kit, **125 acceptance tests** and a **23-ticket golden set** for agent evaluation.
+
+---
+
+## Solution Approach
+
+ResolveAI separates model reasoning from business authority:
+
+1. **Screen and redact:** remove PII/payment data and stop prompt attacks before an LLM call.
+2. **Triage and route:** use deterministic rules for intent/order IDs, with an LLM fallback for uncertain messages.
+3. **Act through scoped tools:** bind every tool to the authenticated customer and use live order and policy data.
+4. **Apply code-defined policy:** decide refunds and offer eligibility in deterministic policy logic, never in the model.
+5. **Require human approval:** checkpoint and pause high-value refunds, then resume the same thread after supervisor approval.
+6. **Ground policy answers:** rewrite, retrieve, grade evidence and retry once through the agentic RAG knowledge agent.
+7. **Verify and observe:** check every reply, clamp retention offers, record traces and database side effects, and enforce a per-ticket LLM budget.
+
+The Gradio desk, REST API and MCP server share this same governed execution path.
 
 ---
 
@@ -706,7 +723,7 @@ flowchart LR
 ### Clone repository
 
 ```bash
-git clone https://github.com/Skillfyme-R/GenAI-CapStone-Project.git
+git clone https://github.com/itananth88/GenAI-CapStone-Project.git
 cd GenAI-CapStone-Project/Capstone-2-ResolveAI
 ```
 

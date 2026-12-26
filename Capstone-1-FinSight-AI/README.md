@@ -17,6 +17,7 @@
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
+   - [Solution Approach](#solution-approach)
 2. [Business Problem](#2-business-problem)
 3. [Objectives](#3-objectives)
 4. [Key Features](#4-key-features)
@@ -59,6 +60,22 @@ Because it is designed for a **regulated financial institution**, the system goe
 - Repeated questions are served from a semantic cache at zero LLM cost.
 
 **Business value:** a question such as *"How did the Gross NPA of this lender move over the last five quarters?"* typically takes an analyst about 30 minutes of searching through PDFs. FinSight AI aims to answer it in seconds, with an audit trail back to the source page.
+
+---
+
+## Solution Approach
+
+The implementation follows a staged RAG and LLMOps pipeline:
+
+1. **Ingest safely:** extract document text and page metadata, split it into structure-aware chunks, and index dense and BM25 representations.
+2. **Protect the input:** mask PII and block prompt-injection instructions before data reaches a model.
+3. **Retrieve evidence:** combine semantic and keyword search with reciprocal rank fusion, then optionally re-rank the strongest matches.
+4. **Control cost:** use an explainable complexity router and serve repeated questions from a scoped semantic cache.
+5. **Ground generation:** answer only from retrieved context and require numbered citations to document, page and section.
+6. **Verify the output:** reject invalid citations and PII leakage, add required advice disclaimers, and retry once when validation fails.
+7. **Measure and deploy:** run a golden-set quality gate, export Prometheus metrics, and package the API and UI with Docker and Kubernetes.
+
+The same pipeline is exposed consistently through the REST API and Streamlit UI.
 
 ---
 
@@ -509,8 +526,8 @@ flowchart TB
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/Skillfyme-R/GenAI-CapStone-Project.git
-cd GenAI-CapStone-Project
+git clone https://github.com/itananth88/GenAI-CapStone-Project.git
+cd GenAI-CapStone-Project/Capstone-1-FinSight-AI
 ```
 
 ### 2. Pull the free local models
